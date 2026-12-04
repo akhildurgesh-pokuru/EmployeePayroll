@@ -15,8 +15,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
+
+import java.util.List;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -170,5 +171,61 @@ class EmployeePayrollControllerTest {
                 .andExpect(jsonPath("$.data.salary").value(500));
 
         verify(employeeService).createEmployeePayrollData(any());
+    }
+
+    // Test 10: Get employee by ID
+    @Test
+    void testGetEmployeeById() throws Exception {
+
+        when(employeeService.getEmployeePayrollDataById(1))
+                .thenReturn(new EmployeePayrollData(1, "Lisa", 2000));
+
+        mockMvc.perform(get("/employeepayrollservice/get/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message")
+                        .value("Employee Payroll Data Retrieved Successfully"))
+                .andExpect(jsonPath("$.data.employeeId").value(1))
+                .andExpect(jsonPath("$.data.name").value("Lisa"))
+                .andExpect(jsonPath("$.data.salary").value(2000));
+
+        verify(employeeService).getEmployeePayrollDataById(1);
+    }
+
+    // Test 11: Get all employees
+    @Test
+    void testGetAllEmployees() throws Exception {
+
+        when(employeeService.getAllEmployeePayrollData())
+                .thenReturn(List.of(
+                        new EmployeePayrollData(1, "Lisa", 2000),
+                        new EmployeePayrollData(2, "Mark", 5000)
+                ));
+
+        mockMvc.perform(get("/employeepayrollservice/"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message")
+                        .value("All Employee Payroll Data Retrieved Successfully"))
+                .andExpect(jsonPath("$.data.length()").value(2))
+                .andExpect(jsonPath("$.data[0].name").value("Lisa"))
+                .andExpect(jsonPath("$.data[1].name").value("Mark"));
+
+        verify(employeeService).getAllEmployeePayrollData();
+    }
+
+    // Test 12: Delete employee by ID
+    @Test
+    void testDeleteEmployeeById() throws Exception {
+
+        when(employeeService.deleteEmployeePayrollData(1))
+                .thenReturn(new EmployeePayrollData(1, "Lisa", 2000));
+
+        mockMvc.perform(delete("/employeepayrollservice/delete/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message")
+                        .value("Deleted Employee Payroll Data Successfully"))
+                .andExpect(jsonPath("$.data.employeeId").value(1))
+                .andExpect(jsonPath("$.data.name").value("Lisa"));
+
+        verify(employeeService).deleteEmployeePayrollData(1);
     }
 }
